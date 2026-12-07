@@ -64,14 +64,13 @@ char receive2[33];
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
 	if(huart->Instance==USART1){
-if(shuju=='\n'&&where<2)
+if(shuju=='\n'||shuju=='\r')
 {where++;}
-if(shuju!='\n'&&shuju!='\r'&&where==0)
+if(where==0&&shuju!='\n')
 {
 receive1[i]=shuju;
 i++;}
-else if(shuju!='\n'&&shuju!='\r'&&where==1){
-
+else if(where==1){
 receive2[j]=shuju;
 j++;}
 HAL_UART_Receive_IT(&huart1,&shuju,1);}
@@ -117,21 +116,22 @@ int m=0,n=0;
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
-  {
-		if(where>=2){
+  {HAL_UART_Transmit(&huart1,(uint8_t *)"OK",2,100);
+		if(where==2&&i<33&&j<33){
   receive1[i]='\0';
   receive2[j]='\0';}
-	if(where==2){
+	if(where==2&&i<33&&j<33){
 	for(m=0;m<i;m++){
 	for(n=0;n<j;n++){
 	int k=0;
 	while(m+k<i&&n+k<j&&receive1[m+k]==receive2[n+k]){k++;}
 	if(k>max){
 	max=k;
-	qidian=m;}}}
+	qidian=m;}}
+	}
 	if(max>0){
 	strncpy(transmit,&receive1[qidian],max);
-	transmit[max]='\0';
+	transmit[max]='\n';
 	HAL_UART_Transmit(&huart1,(uint8_t *)transmit,max,100);}
 	else{HAL_UART_Transmit(&huart1,(uint8_t *)"NONE",4,100);}
 	where=0;
